@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Income Tax Calculator — WebMCP Demo</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <div class="banner" id="webmcp-banner">
+    <span>⚠</span>
+    <span><strong>WebMCP not detected.</strong> Open in <strong>Chrome Canary</strong> with <code>chrome://flags</code> → WebMCP for testing enabled.</span>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="logo"><a href="../index.html" style="color:inherit;text-decoration:none">webmcp<span>.demo</span></a></div>
+      <nav>
+        <a href="../index.html#setup">Setup</a>
+        <a href="../index.html#demos">Demos</a>
+        <a href="https://github.com/yasharora2020/webmcp" target="_blank">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="demo-header">
+    <div class="container">
+      <a href="../index.html" class="back">← All demos</a>
+      <div class="badge">imperative API</div>
+      <h1 style="margin-top:12px">Income Tax Calculator</h1>
+      <p>Registers <code>calculate_income_tax</code> via <code>navigator.modelContext.registerTool()</code> — the WebMCP imperative API.</p>
+    </div>
+  </div>
+
+  <div class="demo-body">
+    <div class="container">
+
+      <h2 style="margin-bottom:16px">How to use this demo</h2>
+      <p style="color:var(--muted);margin-bottom:8px">Open DevTools Console (<code>Cmd+Option+J</code>) and run:</p>
+      <pre><code>// 1. Check tool is registered
+navigator.modelContext.getTools()
+
+// 2. Call the tool
+navigator.modelContext.callTool('calculate_income_tax', { income: 85000 })</code></pre>
+
+      <div class="cols" style="margin-top:40px">
+        <div>
+          <h2 style="margin-bottom:16px">Tool Registration</h2>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:12px">This is the actual JavaScript running on this page:</p>
+          <pre><code>if ('modelContext' in navigator) {
+  navigator.modelContext.registerTool({
+    name: 'calculate_income_tax',
+    description: 'Calculate Australian income tax for FY2024-25.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        income: {
+          type: 'number',
+          description: 'Annual gross income in AUD'
+        }
+      },
+      required: ['income']
+    },
+    execute: async ({ income }) => {
+      return calculateIncomeTax(income)
+    }
+  })
+}</code></pre>
+
+          <h3 style="margin-top:28px;margin-bottom:12px">Tax Brackets (FY2024-25)</h3>
+          <pre><code>$0       – $18,200   →  0%
+$18,201  – $45,000   →  19%
+$45,001  – $135,000  →  32.5%
+$135,001 – $190,000  →  37%
+$190,001+            →  45%
++ Medicare levy: 2%
+- LITO offset: up to $700</code></pre>
+        </div>
+
+        <div>
+          <h2 style="margin-bottom:16px">Live Output</h2>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:12px">Try different incomes:</p>
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+            <button onclick="runDemo(60000)" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">$60,000</button>
+            <button onclick="runDemo(85000)" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">$85,000</button>
+            <button onclick="runDemo(120000)" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">$120,000</button>
+            <button onclick="runDemo(200000)" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">$200,000</button>
+          </div>
+          <div class="console">
+            <div class="console-bar"><div class="dot"></div> DevTools Console</div>
+            <div class="console-output" id="console-out"><span class="prompt">// Click a button above or call from DevTools
+navigator.modelContext.callTool('calculate_income_tax', { income: 85000 })</span></div>
+          </div>
+          <p style="color:var(--muted);font-size:12px;margin-top:12px">ℹ The buttons above call the tool via <code>callTool()</code> and display the result here.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <span>← <a href="../index.html">Back to all demos</a></span>
+      <span><a href="gst.html">Next: GST Calculator →</a></span>
+    </div>
+  </footer>
+
+  <script src="../js/detect.js"></script>
+  <script src="../js/income-tax.js"></script>
+  <script>
+    async function runDemo(income) {
+      const out = document.getElementById('console-out')
+      out.innerHTML = `<span class="prompt">&gt; navigator.modelContext.callTool('calculate_income_tax', { income: ${income} })</span>\n\n`
+      if (!window.webmcpSupported) {
+        out.innerHTML += `<span class="error">Error: WebMCP not available. Use Chrome Canary + enable the flag.</span>`
+        return
+      }
+      try {
+        const result = await navigator.modelContext.callTool('calculate_income_tax', { income })
+        out.innerHTML += `<span class="result">${JSON.stringify(result, null, 2)}</span>`
+      } catch (e) {
+        out.innerHTML += `<span class="error">Error: ${e.message}</span>`
+      }
+    }
+  </script>
+</body>
+</html>
