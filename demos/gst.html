@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GST Calculator — WebMCP Demo</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <div class="banner" id="webmcp-banner">
+    <span>⚠</span>
+    <span><strong>WebMCP not detected.</strong> Open in <strong>Chrome Canary</strong> with <code>chrome://flags</code> → WebMCP for testing enabled.</span>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="logo"><a href="../index.html" style="color:inherit;text-decoration:none">webmcp<span>.demo</span></a></div>
+      <nav>
+        <a href="../index.html#setup">Setup</a>
+        <a href="../index.html#demos">Demos</a>
+        <a href="https://github.com/yasharora2020/webmcp" target="_blank">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="demo-header">
+    <div class="container">
+      <a href="../index.html" class="back">← All demos</a>
+      <div class="badge">imperative API</div>
+      <h1 style="margin-top:12px">GST Calculator</h1>
+      <p>Registers <code>calculate_gst</code> — shows how enum-typed inputs work in WebMCP schemas.</p>
+    </div>
+  </div>
+
+  <div class="demo-body">
+    <div class="container">
+
+      <h2 style="margin-bottom:16px">How to use this demo</h2>
+      <pre><code>// Add GST to a price
+navigator.modelContext.callTool('calculate_gst', { amount: 100, mode: 'add' })
+
+// Remove GST from a GST-inclusive price
+navigator.modelContext.callTool('calculate_gst', { amount: 110, mode: 'remove' })</code></pre>
+
+      <div class="cols" style="margin-top:40px">
+        <div>
+          <h2 style="margin-bottom:16px">Tool Registration</h2>
+          <pre><code>navigator.modelContext.registerTool({
+  name: 'calculate_gst',
+  description: 'Add or remove Australian GST (10%).',
+  inputSchema: {
+    type: 'object',
+    properties: {
+      amount: {
+        type: 'number',
+        description: 'Dollar amount in AUD'
+      },
+      mode: {
+        type: 'string',
+        enum: ['add', 'remove'],
+        description: '"add" or "remove" GST'
+      }
+    },
+    required: ['amount', 'mode']
+  },
+  execute: async ({ amount, mode }) => calculateGst(amount, mode)
+})</code></pre>
+
+          <h3 style="margin-top:28px;margin-bottom:8px">Why enums matter</h3>
+          <p style="color:var(--muted);font-size:13px">The <code>enum</code> constraint tells an AI agent exactly which values are valid — no ambiguity, no hallucination. One of WebMCP's key advantages over HTML scraping.</p>
+        </div>
+
+        <div>
+          <h2 style="margin-bottom:16px">Live Output</h2>
+          <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+            <button onclick="runDemo(100,'add')" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">Add GST to $100</button>
+            <button onclick="runDemo(110,'remove')" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">Remove GST from $110</button>
+            <button onclick="runDemo(1299,'remove')" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px">Remove GST from $1,299</button>
+          </div>
+          <div class="console">
+            <div class="console-bar"><div class="dot"></div> DevTools Console</div>
+            <div class="console-output" id="console-out"><span class="prompt">// Click a button or call from DevTools</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <span>← <a href="income-tax.html">Income Tax</a></span>
+      <span><a href="contact.html">Next: Contact Form →</a></span>
+    </div>
+  </footer>
+
+  <script src="../js/detect.js"></script>
+  <script src="../js/gst.js"></script>
+  <script>
+    async function runDemo(amount, mode) {
+      const out = document.getElementById('console-out')
+      out.innerHTML = `<span class="prompt">&gt; navigator.modelContext.callTool('calculate_gst', { amount: ${amount}, mode: '${mode}' })</span>\n\n`
+      if (!window.webmcpSupported) {
+        out.innerHTML += `<span class="error">Error: WebMCP not available. Use Chrome Canary + enable the flag.</span>`
+        return
+      }
+      try {
+        const result = await navigator.modelContext.callTool('calculate_gst', { amount, mode })
+        out.innerHTML += `<span class="result">${JSON.stringify(result, null, 2)}</span>`
+      } catch (e) {
+        out.innerHTML += `<span class="error">Error: ${e.message}</span>`
+      }
+    }
+  </script>
+</body>
+</html>
