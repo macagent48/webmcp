@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebMCP Demo — Try the Agent-Ready Web</title>
+  <meta name="description" content="Interactive demos for WebMCP — Chrome's API for exposing structured tools to AI agents. Built with Australian finance examples." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="banner" id="webmcp-banner">
+    <span>⚠</span>
+    <span><strong>WebMCP not detected.</strong> Open this site in <strong>Chrome Canary</strong> and enable <code>chrome://flags</code> → WebMCP for testing.</span>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="logo">webmcp<span>.demo</span></div>
+      <nav>
+        <a href="#setup">Setup</a>
+        <a href="#demos">Demos</a>
+        <a href="https://github.com/yasharora2020/webmcp" target="_blank">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="container">
+      <div class="badge">Chrome 146+ Canary · Early Preview</div>
+      <h1 style="margin-top:16px">The <span>Agent-Ready</span> Web,<br>Live in Your Browser</h1>
+      <p>WebMCP lets websites expose structured tools directly to AI agents — no HTML scraping, no screenshots. Try it with real Australian finance calculators.</p>
+      <a href="#demos" style="display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;padding:10px 20px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none">Explore Demos →</a>
+    </div>
+  </div>
+
+  <section id="what">
+    <div class="container">
+      <h2>What is WebMCP?</h2>
+      <p style="color:var(--muted);max-width:640px;margin-bottom:20px">
+        WebMCP is a W3C standard (Google + Microsoft, shipping in Chrome 146+) that lets any website register MCP tools in HTML or JavaScript. When an AI agent visits the page, it discovers the tools and calls them with structured inputs — instead of guessing which buttons to click.
+      </p>
+      <pre><code>// Check if WebMCP is available
+console.log('modelContext' in navigator) // true in Chrome Canary + flag
+
+// See all tools on the current page
+navigator.modelContext.getTools()</code></pre>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="container">
+      <h2>Setup (2 minutes)</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <h3>Install Chrome Canary</h3>
+            <p>Download from <a href="https://www.google.com/chrome/canary/" target="_blank">google.com/chrome/canary</a>. Installs alongside your regular Chrome.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <h3>Enroll in the Early Preview Program</h3>
+            <p>Visit <a href="https://developer.chrome.com/origintrials" target="_blank">developer.chrome.com/origintrials</a>, search <strong>WebMCP</strong>, and register your origin. Then in Chrome Canary go to <code>chrome://flags</code>, search <strong>WebMCP for testing</strong>, set to <strong>Enabled</strong>, and relaunch.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <h3>Open DevTools Console</h3>
+            <p>Press <code>Cmd+Option+J</code> (Mac) or <code>Ctrl+Shift+J</code> (Windows). Run <code>navigator.modelContext.getTools()</code> on any demo page.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="demos">
+    <div class="container">
+      <h2>Demos</h2>
+      <div class="demo-grid">
+        <div class="demo-card">
+          <div class="tag">imperative API</div>
+          <h3>Income Tax Calculator</h3>
+          <p>Register a <code>calculate_income_tax</code> tool via JavaScript. Call it from the console with an income value and get back a full Australian tax breakdown.</p>
+          <a href="demos/income-tax.html">Try demo →</a>
+        </div>
+        <div class="demo-card">
+          <div class="tag">imperative API</div>
+          <h3>GST Calculator</h3>
+          <p>Register a <code>calculate_gst</code> tool that adds or removes Australian GST (10%) from any amount. Simple schema, clean output.</p>
+          <a href="demos/gst.html">Try demo →</a>
+        </div>
+        <div class="demo-card">
+          <div class="tag">declarative API</div>
+          <h3>Contact Form</h3>
+          <p>Annotate a plain HTML form with <code>toolname</code> and <code>toolparamdescription</code> attributes. Zero JavaScript required — Chrome generates the MCP schema automatically.</p>
+          <a href="demos/contact.html">Try demo →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <span>Built to explore WebMCP · Australian finance examples</span>
+      <a href="https://github.com/yasharora2020/webmcp" target="_blank">View source on GitHub</a>
+    </div>
+  </footer>
+
+  <script src="js/detect.js"></script>
+</body>
+</html>
