@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Form — WebMCP Demo</title>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body>
+
+  <div class="banner" id="webmcp-banner">
+    <span>⚠</span>
+    <span><strong>WebMCP not detected.</strong> Open in <strong>Chrome Canary</strong> with <code>chrome://flags</code> → WebMCP for testing enabled.</span>
+  </div>
+
+  <header>
+    <div class="container">
+      <div class="logo"><a href="../index.html" style="color:inherit;text-decoration:none">webmcp<span>.demo</span></a></div>
+      <nav>
+        <a href="../index.html#setup">Setup</a>
+        <a href="../index.html#demos">Demos</a>
+        <a href="https://github.com/yasharora2020/webmcp" target="_blank">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="demo-header">
+    <div class="container">
+      <a href="../index.html" class="back">← All demos</a>
+      <div class="badge">declarative API</div>
+      <h1 style="margin-top:12px">Contact Form</h1>
+      <p>Zero JavaScript required — Chrome generates the MCP tool schema automatically from HTML attributes.</p>
+    </div>
+  </div>
+
+  <div class="demo-body">
+    <div class="container">
+
+      <h2 style="margin-bottom:16px">How to use this demo</h2>
+      <pre><code>// See the tool Chrome generated from the HTML form
+navigator.modelContext.getTools()
+
+// The tool name comes from the form's toolname attribute
+// Chrome auto-generates the inputSchema from the inputs</code></pre>
+
+      <div class="cols" style="margin-top:40px">
+        <div>
+          <h2 style="margin-bottom:16px">The HTML</h2>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:12px">This is the actual markup of the form on the right. No JavaScript needed:</p>
+          <pre><code>&lt;form
+  toolname="contact_accountant"
+  tooldescription="Send a message to the accountant"
+&gt;
+  &lt;input
+    name="name"
+    toolparamdescription="Your full name"
+  /&gt;
+  &lt;input
+    name="email"
+    type="email"
+    toolparamdescription="Your email address"
+  /&gt;
+  &lt;select
+    name="service"
+    toolparamdescription="Service you are enquiring about"
+  &gt;
+    &lt;option value="tax-return"&gt;Tax Return&lt;/option&gt;
+    &lt;option value="bookkeeping"&gt;Bookkeeping&lt;/option&gt;
+    &lt;option value="bas"&gt;BAS Lodgement&lt;/option&gt;
+    &lt;option value="advisory"&gt;Business Advisory&lt;/option&gt;
+  &lt;/select&gt;
+  &lt;textarea
+    name="message"
+    toolparamdescription="Your message or question"
+  &gt;&lt;/textarea&gt;
+  &lt;button type="submit"&gt;Send Message&lt;/button&gt;
+&lt;/form&gt;</code></pre>
+
+          <h3 style="margin-top:28px;margin-bottom:8px">Key attributes</h3>
+          <ul style="color:var(--muted);font-size:13px;line-height:2;padding-left:20px">
+            <li><code>toolname</code> — the MCP tool name Chrome registers</li>
+            <li><code>tooldescription</code> — describes what the tool does</li>
+            <li><code>toolparamdescription</code> — describes each input field</li>
+          </ul>
+
+          <h3 style="margin-top:24px;margin-bottom:8px">SubmitEvent.agentInvoked</h3>
+          <p style="color:var(--muted);font-size:13px;margin-bottom:8px">The spec provides a boolean on SubmitEvent that tells your handler whether an agent or a human submitted the form:</p>
+          <pre><code>form.addEventListener('submit', (e) => {
+  if (e.agentInvoked) {
+    // Return JSON to the agent
+  } else {
+    // Render HTML for the human
+  }
+})</code></pre>
+        </div>
+
+        <div>
+          <h2 style="margin-bottom:16px">Live Form</h2>
+          <div class="form-demo">
+            <form
+              toolname="contact_accountant"
+              tooldescription="Send a message to the accountant to enquire about accounting, tax, or bookkeeping services"
+              onsubmit="handleSubmit(event)"
+            >
+              <label>Full Name</label>
+              <input name="name" type="text" placeholder="Jane Smith" toolparamdescription="Your full name" />
+
+              <label>Email Address</label>
+              <input name="email" type="email" placeholder="jane@example.com" toolparamdescription="Your email address for reply" />
+
+              <label>Service Enquiry</label>
+              <select name="service" toolparamdescription="The accounting service you are enquiring about">
+                <option value="tax-return">Tax Return</option>
+                <option value="bookkeeping">Bookkeeping</option>
+                <option value="bas">BAS Lodgement</option>
+                <option value="advisory">Business Advisory</option>
+                <option value="other">Other</option>
+              </select>
+
+              <label>Message</label>
+              <textarea name="message" placeholder="What would you like help with?" toolparamdescription="Your message or question for the accountant"></textarea>
+
+              <button type="submit">Send Message</button>
+              <div id="submit-result" style="margin-top:12px;font-family:var(--font-mono);font-size:13px"></div>
+            </form>
+          </div>
+          <p style="color:var(--muted);font-size:12px;margin-top:12px">ℹ This is a demo — form submissions are not sent anywhere.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <span>← <a href="gst.html">GST Calculator</a></span>
+      <span><a href="../index.html">Back to all demos</a></span>
+    </div>
+  </footer>
+
+  <script src="../js/detect.js"></script>
+  <script>
+    function handleSubmit(e) {
+      e.preventDefault()
+      if (e.agentInvoked) {
+        document.getElementById('submit-result').innerHTML =
+          '<span class="result">✓ Agent submitted this form. In production, return JSON here instead of rendering HTML.</span>'
+      } else {
+        document.getElementById('submit-result').innerHTML =
+          '<span style="color:var(--muted);font-size:13px">✓ Human submission — demo only, not sent.</span>'
+      }
+    }
+  </script>
+</body>
+</html>
